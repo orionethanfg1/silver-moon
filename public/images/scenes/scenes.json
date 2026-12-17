@@ -34,5 +34,17 @@
     "title": "Reino de Vientos del Sur",
     "alt": "Paisaje del reino de Vientos del Sur",
     "description": "Una vista impresionante del Palacio de Cirse."
+  },
+  {
+    "file": "Sirenas.jpg",
+    "title": "Sirenas en Triria",
+    "alt": "Las líderes de la raza de las Sirenas",
+    "description": "Una vista impresionante del Palacio de Cirse."
+  },
+  {
+    "file": "Sirenas1.jpg",
+    "title": "Sirenas en Triria forma humana",
+    "alt": "Las líderes de la raza de las Sirenas en forma humana",
+    "description": "Una vista impresionante del Palacio de Cirse."
   }
 ]
