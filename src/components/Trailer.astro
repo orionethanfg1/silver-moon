@@ -27,7 +27,7 @@ const ytId =
   parseYouTubeId(String((site as { youtubeTrailerId?: string }).youtubeTrailerId || '')) ||
   parseYouTubeId(String((site as { youtubeTrailerUrl?: string }).youtubeTrailerUrl || ''));
 const ytWatch = ytId ? `https://www.youtube.com/watch?v=${ytId}` : '';
-const ytEmbed = ytId ? `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&enablejsapi=1` : '';
+const ytEmbed = ytId ? `https://www.youtube-nocookie.com/embed/${ytId}?rel=0` : '';
 const hasBoth = Boolean(ytEmbed);
 ---
 
@@ -41,11 +41,11 @@ const hasBoth = Boolean(ytEmbed);
       </p>
     </div>
 
-    <div class="reveal reveal-delay-1 relative mx-auto mt-10 max-w-4xl">
+    <div class="reveal reveal-delay-1 mx-auto mt-10 max-w-4xl">
       {
         hasBoth && (
           <div
-            class="mb-4 flex flex-wrap items-center justify-center gap-2"
+            class="relative z-20 mb-4 flex flex-wrap items-center justify-center gap-2"
             role="tablist"
             aria-label="Versión del tráiler"
           >
@@ -56,7 +56,7 @@ const hasBoth = Boolean(ytEmbed);
               aria-selected="true"
               aria-controls="panel-local"
               data-trailer-tab="local"
-              class="trailer-tab is-active rounded-full border border-accent/40 bg-accent/15 px-5 py-2 text-sm font-semibold text-accent transition hover:bg-accent/25"
+              class="rounded-full border border-accent/40 bg-accent/15 px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Versión web
             </button>
@@ -67,7 +67,7 @@ const hasBoth = Boolean(ytEmbed);
               aria-selected="false"
               aria-controls="panel-youtube"
               data-trailer-tab="youtube"
-              class="trailer-tab rounded-full border border-white/15 bg-white/5 px-5 py-2 text-sm font-semibold text-silver-300 transition hover:border-white/30 hover:text-moon-50"
+              class="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-silver-300 transition hover:border-white/30 hover:text-moon-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Versión YouTube
             </button>
@@ -75,59 +75,61 @@ const hasBoth = Boolean(ytEmbed);
         )
       }
 
-      <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-accent/30 via-moon-400/20 to-accent/10 opacity-60 blur-xl"></div>
-
-      <div class="card-glass relative overflow-hidden rounded-3xl shadow-glow">
-        {/* Panel local — siempre presente */}
+      <div class="relative z-10">
         <div
-          id="panel-local"
-          role="tabpanel"
-          aria-labelledby="tab-local"
-          data-trailer-panel="local"
-          class="trailer-panel"
-        >
-          <video
-            id="promo-video"
-            class="aspect-video w-full bg-night-900"
-            controls
-            playsinline
-            preload="metadata"
-            poster={`${base}images/poster.jpg`}
-          >
-            <source src={`${base}videos/promo-web.mp4`} type="video/mp4" />
-            Tu navegador no soporta video HTML5.
-          </video>
-        </div>
+          class="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-r from-accent/30 via-moon-400/20 to-accent/10 opacity-60 blur-xl"
+          aria-hidden="true"
+        ></div>
 
-        {/* Panel YouTube */}
-        {
-          hasBoth && (
-            <div
-              id="panel-youtube"
-              role="tabpanel"
-              aria-labelledby="tab-youtube"
-              data-trailer-panel="youtube"
-              class="trailer-panel hidden"
-              hidden
+        <div class="card-glass relative overflow-hidden rounded-3xl shadow-glow">
+          <div
+            id="panel-local"
+            role="tabpanel"
+            aria-labelledby="tab-local"
+            data-trailer-panel="local"
+          >
+            <video
+              id="promo-video"
+              class="aspect-video w-full bg-night-900"
+              controls
+              playsinline
+              preload="metadata"
+              poster={`${base}images/poster.jpg`}
             >
-              <div class="aspect-video w-full bg-night-900">
-                <iframe
-                  id="promo-youtube"
-                  class="h-full w-full"
-                  src={ytEmbed}
-                  title="Tráiler YouTube — The Cat and the Silver Moon"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen
-                  loading="lazy"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                />
+              <source src={`${base}videos/promo-web.mp4`} type="video/mp4" />
+              Tu navegador no soporta video HTML5.
+            </video>
+          </div>
+
+          {
+            hasBoth && (
+              <div
+                id="panel-youtube"
+                role="tabpanel"
+                aria-labelledby="tab-youtube"
+                data-trailer-panel="youtube"
+                class="hidden"
+                hidden
+              >
+                <div class="aspect-video w-full bg-night-900">
+                  <iframe
+                    id="promo-youtube"
+                    class="h-full w-full"
+                    src={ytEmbed}
+                    title="Tráiler YouTube — The Cat and the Silver Moon"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                  ></iframe>
+                </div>
               </div>
-            </div>
-          )
-        }
+            )
+          }
+        </div>
       </div>
 
-      <div class="mt-5 flex flex-col items-center justify-center gap-3 text-center sm:flex-row">
+      <div class="relative z-20 mt-5 flex flex-col items-center justify-center gap-3 text-center sm:flex-row">
         {
           ytWatch ? (
             <a
@@ -151,72 +153,94 @@ const hasBoth = Boolean(ytEmbed);
   </div>
 </section>
 
-<script>
-  const video = document.querySelector('#promo-video');
-  const tabs = document.querySelectorAll('[data-trailer-tab]');
-  const panels = document.querySelectorAll('[data-trailer-panel]');
-  let trailerViewRecorded = false;
+<script is:inline>
+  (function initTrailerTabs() {
+    const tabLocal = document.getElementById('tab-local');
+    const tabYoutube = document.getElementById('tab-youtube');
+    const panelLocal = document.getElementById('panel-local');
+    const panelYoutube = document.getElementById('panel-youtube');
+    const video = document.getElementById('promo-video');
+    const iframe = document.getElementById('promo-youtube');
+    const ytLink = document.querySelector('[data-yt-link]');
 
-  const recordTrailerView = (source) => {
-    if (trailerViewRecorded) return;
-    trailerViewRecorded = true;
-    window.goatcounter?.count({
-      path: source === 'youtube' ? '/video/promo-youtube' : '/video/promo',
-      title: source === 'youtube' ? 'Vistas tráiler YouTube' : 'Vistas del tráiler',
-      event: true,
-    });
-  };
+    if (!tabLocal || !tabYoutube || !panelLocal || !panelYoutube) return;
 
-  const pauseLocal = () => {
-    if (video instanceof HTMLVideoElement && !video.paused) video.pause();
-  };
+    let trailerViewRecorded = false;
 
-  /** Detiene el iframe de YT recargando src (sin API key) */
-  const pauseYouTube = () => {
-    const iframe = document.querySelector('#promo-youtube');
-    if (!(iframe instanceof HTMLIFrameElement) || !iframe.src) return;
-    const src = iframe.src;
-    iframe.src = '';
-    iframe.src = src;
-  };
-
-  const setTab = (name) => {
-    tabs.forEach((tab) => {
-      const active = tab.getAttribute('data-trailer-tab') === name;
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.classList.toggle('is-active', active);
-      if (active) {
-        tab.classList.add('border-accent/40', 'bg-accent/15', 'text-accent');
-        tab.classList.remove('border-white/15', 'bg-white/5', 'text-silver-300');
-      } else {
-        tab.classList.remove('border-accent/40', 'bg-accent/15', 'text-accent');
-        tab.classList.add('border-white/15', 'bg-white/5', 'text-silver-300');
+    function recordView(source) {
+      if (trailerViewRecorded) return;
+      trailerViewRecorded = true;
+      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+        window.goatcounter.count({
+          path: source === 'youtube' ? '/video/promo-youtube' : '/video/promo',
+          title: source === 'youtube' ? 'Vistas tráiler YouTube' : 'Vistas del tráiler',
+          event: true,
+        });
       }
-    });
-
-    panels.forEach((panel) => {
-      const match = panel.getAttribute('data-trailer-panel') === name;
-      panel.classList.toggle('hidden', !match);
-      if (panel instanceof HTMLElement) panel.hidden = !match;
-    });
-
-    if (name === 'local') {
-      pauseYouTube();
-    } else {
-      pauseLocal();
-      recordTrailerView('youtube');
     }
-  };
 
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const name = tab.getAttribute('data-trailer-tab');
-      if (name) setTab(name);
+    function styleActive(btn, active) {
+      if (active) {
+        btn.className =
+          'rounded-full border border-accent/40 bg-accent/15 px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+        btn.setAttribute('aria-selected', 'true');
+      } else {
+        btn.className =
+          'rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-silver-300 transition hover:border-white/30 hover:text-moon-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+        btn.setAttribute('aria-selected', 'false');
+      }
+    }
+
+    function pauseLocal() {
+      if (video && !video.paused) video.pause();
+    }
+
+    function pauseYoutube() {
+      if (!iframe || !iframe.src) return;
+      var src = iframe.src;
+      iframe.src = '';
+      iframe.src = src;
+    }
+
+    function showLocal() {
+      panelLocal.classList.remove('hidden');
+      panelLocal.hidden = false;
+      panelYoutube.classList.add('hidden');
+      panelYoutube.hidden = true;
+      styleActive(tabLocal, true);
+      styleActive(tabYoutube, false);
+      pauseYoutube();
+    }
+
+    function showYoutube() {
+      panelYoutube.classList.remove('hidden');
+      panelYoutube.hidden = false;
+      panelLocal.classList.add('hidden');
+      panelLocal.hidden = true;
+      styleActive(tabYoutube, true);
+      styleActive(tabLocal, false);
+      pauseLocal();
+      recordView('youtube');
+    }
+
+    tabLocal.addEventListener('click', function (e) {
+      e.preventDefault();
+      showLocal();
     });
-  });
+    tabYoutube.addEventListener('click', function (e) {
+      e.preventDefault();
+      showYoutube();
+    });
 
-  video?.addEventListener('play', () => recordTrailerView('local'));
-  document.querySelector('[data-yt-link]')?.addEventListener('click', () => {
-    recordTrailerView('youtube');
-  });
+    if (video) {
+      video.addEventListener('play', function () {
+        recordView('local');
+      });
+    }
+    if (ytLink) {
+      ytLink.addEventListener('click', function () {
+        recordView('youtube');
+      });
+    }
+  })();
 </script>
