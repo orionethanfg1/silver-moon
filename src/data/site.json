@@ -1,0 +1,5 @@
+{
+  "youtubeTrailerUrl": "",
+  "youtubeTrailerId": "",
+  "note": "Pega aquí la URL completa de YouTube (watch?v=... o youtu.be/...) o solo el ID del video. Si está vacío, solo se muestra el player local."
+}
