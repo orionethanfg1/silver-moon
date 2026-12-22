@@ -1,0 +1,119 @@
+---
+---
+
+<section id="carta" class="scroll-mt-24 py-16 sm:py-24">
+  <div class="container-moon">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <p class="eyebrow">Una invitación</p>
+      <h2 class="section-title mt-3">Carta desde Triria</h2>
+      <p class="mt-4 text-silver-300">
+        Hay mensajes que solo se entregan a quien se detiene a abrirlos.
+      </p>
+    </div>
+
+    <div class="reveal reveal-delay-1 mx-auto mt-12 max-w-lg">
+      <div id="letter-root" class="relative">
+        <button
+          type="button"
+          id="letter-seal"
+          class="group relative w-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-night-900 via-night-950 to-night-900 p-8 text-left shadow-glow transition hover:border-accent/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-10"
+          aria-expanded="false"
+          aria-controls="letter-body"
+        >
+          <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-accent/10 blur-3xl transition group-hover:bg-accent/20"></div>
+          <div class="pointer-events-none absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-moon-500/10 blur-3xl"></div>
+
+          <div class="relative flex flex-col items-center text-center">
+            <span
+              class="flex h-20 w-20 items-center justify-center rounded-full border-2 border-accent/50 bg-accent/10 text-accent shadow-[0_0_30px_rgba(56,189,248,0.25)] transition group-hover:scale-105 group-hover:border-accent"
+              aria-hidden="true"
+            >
+              <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 3c.5 2.5 2 4.5 4.5 5.5C14 10 12.5 12 12 15c-.5-3-2-5-4.5-6.5C10 7.5 11.5 5.5 12 3z" stroke-linejoin="round"/>
+                <path d="M12 15v6" stroke-linecap="round"/>
+                <path d="M9 21h6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <p class="mt-6 font-display text-2xl text-moon-50">Sello de luna plateada</p>
+            <p class="mt-2 max-w-xs text-sm text-silver-400">
+              Toca el sello para abrir la carta
+            </p>
+            <span class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              Abrir
+              <svg class="h-3.5 w-3.5 transition group-hover:translate-y-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+              </svg>
+            </span>
+          </div>
+        </button>
+
+        <div
+          id="letter-body"
+          class="letter-panel mt-4 hidden overflow-hidden rounded-3xl border border-accent/20 bg-[#f4efe6] text-night-950 shadow-glow-lg"
+          hidden
+        >
+          <div class="border-b border-night-950/10 bg-[#ebe4d8] px-6 py-4 sm:px-8">
+            <p class="font-display text-lg text-night-900">Para quien llegue hasta aquí</p>
+            <p class="mt-0.5 text-xs uppercase tracking-[0.16em] text-night-950/50">Triria · sin fecha conocida</p>
+          </div>
+          <div class="space-y-4 px-6 py-8 font-display text-base leading-relaxed text-night-900/90 sm:px-8 sm:text-lg">
+            <p>Si despiertas en un mundo que no reconoces, no asumas que estás perdido.</p>
+            <p>
+              A veces el mundo nuevo no es un error del camino: es la parte de ti que
+              llevabas dormida y que por fin encontró cielo, tiempo y nombre.
+            </p>
+            <p>
+              Aquí los días no miden igual. Las criaturas recuerdan. Y hay vínculos
+              que no se eligen del todo… pero sí se pueden honrar.
+            </p>
+            <p class="text-night-950/70 italic">
+              — Fragmento ofrecido a los primeros lectores de
+              <span class="not-italic font-semibold text-night-950">The Cat and the Silver Moon</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-night-950/10 bg-[#ebe4d8] px-6 py-4 sm:px-8">
+            <button type="button" id="letter-close" class="text-sm font-semibold text-night-950/70 underline-offset-2 hover:text-night-950 hover:underline">
+              Cerrar carta
+            </button>
+            <a href="#contacto" class="inline-flex items-center rounded-full bg-night-950 px-5 py-2.5 text-sm font-semibold text-moon-50 transition hover:bg-night-900">
+              Quiero saber más
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const seal = document.querySelector('#letter-seal');
+  const body = document.querySelector('#letter-body');
+  const closeBtn = document.querySelector('#letter-close');
+
+  const openLetter = () => {
+    if (!(seal instanceof HTMLElement) || !(body instanceof HTMLElement)) return;
+    seal.setAttribute('aria-expanded', 'true');
+    seal.classList.add('hidden');
+    body.hidden = false;
+    body.classList.remove('hidden');
+    body.classList.add('letter-open');
+    body.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.goatcounter?.count({
+      path: '/carta/abierta',
+      title: 'Carta desde Triria abierta',
+      event: true,
+    });
+  };
+
+  const closeLetter = () => {
+    if (!(seal instanceof HTMLElement) || !(body instanceof HTMLElement)) return;
+    seal.setAttribute('aria-expanded', 'false');
+    seal.classList.remove('hidden');
+    body.hidden = true;
+    body.classList.add('hidden');
+    body.classList.remove('letter-open');
+  };
+
+  seal?.addEventListener('click', openLetter);
+  closeBtn?.addEventListener('click', closeLetter);
+</script>

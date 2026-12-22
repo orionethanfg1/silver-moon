@@ -1,5 +1,33 @@
 ---
+import site from '../data/site.json';
+
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+
+function parseYouTubeId(raw: string): string {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    if (u.hostname.includes('youtu.be')) return u.pathname.replace('/', '').slice(0, 11);
+    const v = u.searchParams.get('v');
+    if (v) return v;
+    const parts = u.pathname.split('/').filter(Boolean);
+    const embedIdx = parts.indexOf('embed');
+    if (embedIdx >= 0 && parts[embedIdx + 1]) return parts[embedIdx + 1].slice(0, 11);
+    const shortsIdx = parts.indexOf('shorts');
+    if (shortsIdx >= 0 && parts[shortsIdx + 1]) return parts[shortsIdx + 1].slice(0, 11);
+  } catch {
+    /* ignore */
+  }
+  return '';
+}
+
+const ytId =
+  parseYouTubeId(String((site as { youtubeTrailerId?: string }).youtubeTrailerId || '')) ||
+  parseYouTubeId(String((site as { youtubeTrailerUrl?: string }).youtubeTrailerUrl || ''));
+const ytWatch = ytId ? `https://www.youtube.com/watch?v=${ytId}` : '';
+const ytEmbed = ytId ? `https://www.youtube-nocookie.com/embed/${ytId}?rel=0` : '';
 ---
 
 <section id="trailer" class="scroll-mt-24 py-16 sm:py-24">
@@ -15,21 +43,63 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
     <div class="reveal reveal-delay-1 relative mx-auto mt-10 max-w-4xl">
       <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-accent/30 via-moon-400/20 to-accent/10 opacity-60 blur-xl"></div>
       <div class="card-glass relative overflow-hidden rounded-3xl shadow-glow">
-        <video
-          id="promo-video"
-          class="aspect-video w-full bg-night-900"
-          controls
-          playsinline
-          preload="metadata"
-          poster={`${base}images/poster.jpg`}
-        >
-          <source src={`${base}videos/promo-web.mp4`} type="video/mp4" />
-          Tu navegador no soporta video HTML5.
-        </video>
+        {
+          ytEmbed ? (
+            <div class="aspect-video w-full bg-night-900">
+              <iframe
+                class="h-full w-full"
+                src={ytEmbed}
+                title="Tráiler — The Cat and the Silver Moon"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+          ) : (
+            <video
+              id="promo-video"
+              class="aspect-video w-full bg-night-900"
+              controls
+              playsinline
+              preload="metadata"
+              poster={`${base}images/poster.jpg`}
+            >
+              <source src={`${base}videos/promo-web.mp4`} type="video/mp4" />
+              Tu navegador no soporta video HTML5.
+            </video>
+          )
+        }
       </div>
-      <p class="mt-4 text-center text-sm text-silver-400">
-        Video autoalojado · sin YouTube · sin tracking de terceros
-      </p>
+
+      <div class="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {
+          ytWatch ? (
+            <>
+              <a
+                href={ytWatch}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary"
+                data-yt-link
+              >
+                Ver en YouTube
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31.5 31.5 0 000 12a31.5 31.5 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31.5 31.5 0 0024 12a31.5 31.5 0 00-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/>
+                </svg>
+              </a>
+              <a href={`${base}videos/promo-web.mp4`} class="btn-secondary" download>
+                Descargar versión local
+              </a>
+            </>
+          ) : (
+            <p class="text-center text-sm text-silver-400">
+              Video autoalojado · cuando publiques el tráiler en YouTube, pega la URL en
+              <code class="mx-1 rounded bg-white/10 px-1.5 py-0.5 text-xs text-moon-100">src/data/site.json</code>
+            </p>
+          )
+        }
+      </div>
     </div>
   </div>
 </section>
@@ -38,15 +108,18 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
   const video = document.querySelector('#promo-video');
   let trailerViewRecorded = false;
 
-  video?.addEventListener('play', () => {
+  const recordTrailerView = () => {
     if (trailerViewRecorded) return;
     trailerViewRecorded = true;
-
-    // Path fijo para poder leerlo con /counter/PATH.json en el footer
     window.goatcounter?.count({
       path: '/video/promo',
       title: 'Vistas del tráiler',
       event: true,
     });
+  };
+
+  video?.addEventListener('play', recordTrailerView);
+  document.querySelector('[data-yt-link]')?.addEventListener('click', () => {
+    recordTrailerView();
   });
 </script>
