@@ -1,5 +1,34 @@
 ---
+import site from '../data/site.json';
+
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+
+function parseYouTubeId(raw: string): string {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    if (u.hostname.includes('youtu.be')) return u.pathname.replace('/', '').slice(0, 11);
+    const v = u.searchParams.get('v');
+    if (v) return v;
+    const parts = u.pathname.split('/').filter(Boolean);
+    const embedIdx = parts.indexOf('embed');
+    if (embedIdx >= 0 && parts[embedIdx + 1]) return parts[embedIdx + 1].slice(0, 11);
+    const shortsIdx = parts.indexOf('shorts');
+    if (shortsIdx >= 0 && parts[shortsIdx + 1]) return parts[shortsIdx + 1].slice(0, 11);
+  } catch {
+    /* ignore */
+  }
+  return '';
+}
+
+const ytId =
+  parseYouTubeId(String((site as { youtubeTrailerId?: string }).youtubeTrailerId || '')) ||
+  parseYouTubeId(String((site as { youtubeTrailerUrl?: string }).youtubeTrailerUrl || ''));
+const ytWatch = ytId ? `https://www.youtube.com/watch?v=${ytId}` : '';
+const ytEmbed = ytId ? `https://www.youtube-nocookie.com/embed/${ytId}?rel=0` : '';
+const hasBoth = Boolean(ytEmbed);
 ---
 
 <section id="trailer" class="scroll-mt-24 py-16 sm:py-24">
@@ -8,45 +37,210 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
       <p class="eyebrow">Tráiler oficial</p>
       <h2 class="section-title mt-3">Un primer vistazo a Triria</h2>
       <p class="mt-4 text-silver-300">
-        Sesenta segundos de atmósfera, personajes y el tono de la historia.
+        Hay dos versiones: la de la web y la de YouTube. Elige cuál quieres ver.
       </p>
     </div>
 
-    <div class="reveal reveal-delay-1 relative mx-auto mt-10 max-w-4xl">
-      <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-accent/30 via-moon-400/20 to-accent/10 opacity-60 blur-xl"></div>
-      <div class="card-glass relative overflow-hidden rounded-3xl shadow-glow">
-        <video
-          id="promo-video"
-          class="aspect-video w-full bg-night-900"
-          controls
-          playsinline
-          preload="metadata"
-          poster={`${base}images/poster.jpg`}
-        >
-          <source src={`${base}videos/promo-web.mp4`} type="video/mp4" />
-          Tu navegador no soporta video HTML5.
-        </video>
+    <div class="reveal reveal-delay-1 mx-auto mt-10 max-w-4xl">
+      {
+        hasBoth && (
+          <div
+            class="relative z-20 mb-4 flex flex-wrap items-center justify-center gap-2"
+            role="tablist"
+            aria-label="Versión del tráiler"
+          >
+            <button
+              type="button"
+              id="tab-local"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-local"
+              data-trailer-tab="local"
+              class="rounded-full border border-accent/40 bg-accent/15 px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Versión web
+            </button>
+            <button
+              type="button"
+              id="tab-youtube"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-youtube"
+              data-trailer-tab="youtube"
+              class="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-silver-300 transition hover:border-white/30 hover:text-moon-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Versión YouTube
+            </button>
+          </div>
+        )
+      }
+
+      <div class="relative z-10">
+        <div
+          class="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-r from-accent/30 via-moon-400/20 to-accent/10 opacity-60 blur-xl"
+          aria-hidden="true"
+        ></div>
+
+        <div class="card-glass relative overflow-hidden rounded-3xl shadow-glow">
+          <div
+            id="panel-local"
+            role="tabpanel"
+            aria-labelledby="tab-local"
+            data-trailer-panel="local"
+          >
+            <video
+              id="promo-video"
+              class="aspect-video w-full bg-night-900"
+              controls
+              playsinline
+              preload="metadata"
+              poster={`${base}images/poster.jpg`}
+            >
+              <source src={`${base}videos/promo-web.mp4`} type="video/mp4" />
+              Tu navegador no soporta video HTML5.
+            </video>
+          </div>
+
+          {
+            hasBoth && (
+              <div
+                id="panel-youtube"
+                role="tabpanel"
+                aria-labelledby="tab-youtube"
+                data-trailer-panel="youtube"
+                class="hidden"
+                hidden
+              >
+                <div class="aspect-video w-full bg-night-900">
+                  <iframe
+                    id="promo-youtube"
+                    class="h-full w-full"
+                    src={ytEmbed}
+                    title="Tráiler YouTube — The Cat and the Silver Moon"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                  ></iframe>
+                </div>
+              </div>
+            )
+          }
+        </div>
       </div>
-      <p class="mt-4 text-center text-sm text-silver-400">
-        Video autoalojado · sin YouTube · sin tracking de terceros
-      </p>
+
+      <div class="relative z-20 mt-5 flex flex-col items-center justify-center gap-3 text-center sm:flex-row">
+        {
+          ytWatch ? (
+            <a
+              href={ytWatch}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary text-sm"
+              data-yt-link
+            >
+              Abrir en YouTube
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31.5 31.5 0 000 12a31.5 31.5 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31.5 31.5 0 0024 12a31.5 31.5 0 00-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/>
+              </svg>
+            </a>
+          ) : (
+            <p class="text-sm text-silver-400">Video autoalojado en la web</p>
+          )
+        }
+      </div>
     </div>
   </div>
 </section>
 
-<script>
-  const video = document.querySelector('#promo-video');
-  let trailerViewRecorded = false;
+<script is:inline>
+  (function initTrailerTabs() {
+    const tabLocal = document.getElementById('tab-local');
+    const tabYoutube = document.getElementById('tab-youtube');
+    const panelLocal = document.getElementById('panel-local');
+    const panelYoutube = document.getElementById('panel-youtube');
+    const video = document.getElementById('promo-video');
+    const iframe = document.getElementById('promo-youtube');
+    const ytLink = document.querySelector('[data-yt-link]');
 
-  video?.addEventListener('play', () => {
-    if (trailerViewRecorded) return;
-    trailerViewRecorded = true;
+    if (!tabLocal || !tabYoutube || !panelLocal || !panelYoutube) return;
 
-    // Path fijo para poder leerlo con /counter/PATH.json en el footer
-    window.goatcounter?.count({
-      path: '/video/promo',
-      title: 'Vistas del tráiler',
-      event: true,
+    let trailerViewRecorded = false;
+
+    function recordView(source) {
+      if (trailerViewRecorded) return;
+      trailerViewRecorded = true;
+      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+        window.goatcounter.count({
+          path: source === 'youtube' ? '/video/promo-youtube' : '/video/promo',
+          title: source === 'youtube' ? 'Vistas tráiler YouTube' : 'Vistas del tráiler',
+          event: true,
+        });
+      }
+    }
+
+    function styleActive(btn, active) {
+      if (active) {
+        btn.className =
+          'rounded-full border border-accent/40 bg-accent/15 px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+        btn.setAttribute('aria-selected', 'true');
+      } else {
+        btn.className =
+          'rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-silver-300 transition hover:border-white/30 hover:text-moon-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+        btn.setAttribute('aria-selected', 'false');
+      }
+    }
+
+    function pauseLocal() {
+      if (video && !video.paused) video.pause();
+    }
+
+    function pauseYoutube() {
+      if (!iframe || !iframe.src) return;
+      var src = iframe.src;
+      iframe.src = '';
+      iframe.src = src;
+    }
+
+    function showLocal() {
+      panelLocal.classList.remove('hidden');
+      panelLocal.hidden = false;
+      panelYoutube.classList.add('hidden');
+      panelYoutube.hidden = true;
+      styleActive(tabLocal, true);
+      styleActive(tabYoutube, false);
+      pauseYoutube();
+    }
+
+    function showYoutube() {
+      panelYoutube.classList.remove('hidden');
+      panelYoutube.hidden = false;
+      panelLocal.classList.add('hidden');
+      panelLocal.hidden = true;
+      styleActive(tabYoutube, true);
+      styleActive(tabLocal, false);
+      pauseLocal();
+      recordView('youtube');
+    }
+
+    tabLocal.addEventListener('click', function (e) {
+      e.preventDefault();
+      showLocal();
     });
-  });
+    tabYoutube.addEventListener('click', function (e) {
+      e.preventDefault();
+      showYoutube();
+    });
+
+    if (video) {
+      video.addEventListener('play', function () {
+        recordView('local');
+      });
+    }
+    if (ytLink) {
+      ytLink.addEventListener('click', function () {
+        recordView('youtube');
+      });
+    }
+  })();
 </script>
